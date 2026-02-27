@@ -1,42 +1,33 @@
 import mongoose from "mongoose";
 
-const itemSchema = new mongoose.Schema({
-  description: {
-    type: String,
-    required: true
-  },
-  quantity: {
-    type: Number,
-    required: true
-  },
-  price: {
-    type: Number,
-    required: true
-  }
-});
-
 const invoiceSchema = new mongoose.Schema(
   {
-    customer: {
+    user_id: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true,
+    },
+    customer_name: {
       type: String,
-      required: true
+      required: true,
     },
-    date: {
+    invoice_date: {
       type: Date,
-      required: true
+      required: true,
     },
-    items: {
-      type: [itemSchema],
-      required: true
-    },
+    items: [
+      {
+        item_name: { type: String },
+        quantity: { type: Number },
+        price: { type: Number },
+      },
+    ],
     total: {
       type: Number,
-      required: true
-    }
+      required: true,
+    },
   },
   { timestamps: true }
 );
 
-const invoicesModel = mongoose.model("invoice_data", invoiceSchema);
-
+const invoicesModel = mongoose.model("invoices", invoiceSchema);
 export default invoicesModel;

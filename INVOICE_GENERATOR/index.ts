@@ -2,10 +2,9 @@ import express from "express";
 import mongoose from "mongoose";
 import dotenv from "dotenv";
 import dns from "node:dns/promises";
-import addInvoice from "./controllers/addInvoice";
-import getAllInvoice from "./controllers/getAllInvoice";
-import deleteInvoice from "./controllers/deleteInvoice";
 import cors from "cors";
+import authRoutes from "./routes/auth.routes";
+import invoiceRoutes from "./routes/invoice.routes";
 
 dns.setServers(["1.1.1.1"]);
 
@@ -13,27 +12,24 @@ dotenv.config();
 
 const app = express();
 
-/* ✅ Enable CORS FIRST */
 app.use(cors({
   origin: "http://localhost:5173",
   methods: ["GET", "POST", "DELETE"],
-  credentials: true
+  credentials: true,
 }));
 
-/* ✅ Parse JSON */
 app.use(express.json());
 
-/* ✅ Test route */
 app.get("/", (req, res) => {
   res.send("Invoice API Running");
 });
 
-/* ✅ Routes */
-app.post("/invoice", addInvoice);
-app.get("/invoice", getAllInvoice);
-app.delete("/invoice/:id", deleteInvoice);
+// Auth routes — login & register
+app.use("/user", authRoutes);
 
-/* ✅ Database connection */
+// Invoice routes — protected by auth
+app.use("/invoices", invoiceRoutes);
+
 mongoose
   .connect(process.env.MONGO_URL as string)
   .then(() => {
@@ -43,7 +39,6 @@ mongoose
     console.log("Database connection failed", error);
   });
 
-/* ✅ Start server */
-app.listen(process.env.PORT, () => {
-  console.log(`Server running on port ${process.env.PORT}`);
+app.listen(process.env.PORT || 8000, () => {
+  console.log(`Server running on port ${process.env.PORT || 8000}`);
 });
